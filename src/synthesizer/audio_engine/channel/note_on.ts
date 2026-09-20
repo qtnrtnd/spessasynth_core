@@ -18,12 +18,17 @@ const clamp = (num: number, min: number, max: number) =>
  * @param midiNote The MIDI note number (0-127).
  * @param velocity The velocity of the note (0-127). If less than 1, it will send a note off instead.
  * @param emit If the note on should be updated and emitted (non-internal)
+ * @param noteIDOverride The note ID to tag this note's voices with, in place of
+ * the channel's own counter. An outside caller passes one to be able to release
+ * exactly these voices later (`audition.ts`); the counter is left untouched, so
+ * the channel's own note-on/note-off pairing is unaffected by it.
  */
 export function noteOn(
     this: MIDIChannel,
     midiNote: number,
     velocity: number,
-    emit = true
+    emit = true,
+    noteIDOverride?: number
 ) {
     if (velocity < 1) {
         this.noteOff(midiNote);
@@ -182,7 +187,9 @@ export function noteOn(
         if (voiceGain === 1) voiceGain = p.gain;
     }
 
-    const noteID = emit ? this.noteOnID[midiNote]++ : this.noteOnID[midiNote];
+    const noteID =
+        noteIDOverride ??
+        (emit ? this.noteOnID[midiNote]++ : this.noteOnID[midiNote]);
 
     // Add voices
     for (const cached of voices) {

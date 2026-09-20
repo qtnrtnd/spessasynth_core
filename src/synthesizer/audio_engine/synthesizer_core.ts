@@ -385,6 +385,45 @@ export class SynthesizerCore {
         );
     }
 
+    /**
+     * Starts a note tagged with `noteID`, which `auditionOff` releases and
+     * nothing else can. For an editor sounding the note under the pointer over
+     * a sequence that is already playing: an ordinary note-off would take the
+     * oldest note-on of that key, which may well be the sequence's own.
+     */
+    public auditionOn(
+        channel: number,
+        midiNote: number,
+        velocity: number,
+        noteID: number
+    ) {
+        if (this.customChannelNumbers) {
+            for (const ch of this.midiChannels)
+                if (ch.midiParameters.rxChannel === channel)
+                    ch.auditionOn(midiNote, velocity, noteID);
+            return;
+        }
+        this.midiChannels[channel + this.portSelectChannelOffset].auditionOn(
+            midiNote,
+            velocity,
+            noteID
+        );
+    }
+
+    /** Releases the voices of the audition started with `noteID`, and only those. */
+    public auditionOff(channel: number, midiNote: number, noteID: number) {
+        if (this.customChannelNumbers) {
+            for (const ch of this.midiChannels)
+                if (ch.midiParameters.rxChannel === channel)
+                    ch.auditionOff(midiNote, noteID);
+            return;
+        }
+        this.midiChannels[channel + this.portSelectChannelOffset].auditionOff(
+            midiNote,
+            noteID
+        );
+    }
+
     public polyPressure(channel: number, midiNote: number, pressure: number) {
         if (this.customChannelNumbers) {
             for (const ch of this.midiChannels)

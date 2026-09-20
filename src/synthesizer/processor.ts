@@ -130,6 +130,41 @@ export class SpessaSynthProcessor {
     public readonly noteOff: (channel: number, midiNote: number) => void;
 
     /**
+     * Starts a note the caller releases with `auditionOff` and the same
+     * `noteID`, rather than with a Note Off.
+     *
+     * A Note Off names a (channel, key) pair and releases the OLDEST note-on
+     * standing on it — the MIDI convention for overlapping notes. An editor
+     * sounding the note under the pointer over a sequence that is already
+     * playing needs the other thing: to release the voices it started and no
+     * others. The ID addresses them, the way VST3's `noteId` and CLAP's
+     * `note_id` do.
+     * @param channel The MIDI channel to play the note on.
+     * @param midiNote The MIDI note number to play.
+     * @param velocity The velocity of the note, from 0 to 127.
+     * @param noteID The caller's own ID for this note. Negative values are
+     * reserved for auditions and cannot collide with the channel's numbering.
+     */
+    public readonly auditionOn: (
+        channel: number,
+        midiNote: number,
+        velocity: number,
+        noteID: number
+    ) => void;
+
+    /**
+     * Releases the voices of the audition started with `noteID`, and only those.
+     * @param channel The channel it was started on.
+     * @param midiNote The key it was started on.
+     * @param noteID The ID given to `auditionOn`.
+     */
+    public readonly auditionOff: (
+        channel: number,
+        midiNote: number,
+        noteID: number
+    ) => void;
+
+    /**
      * Executes a MIDI Poly Pressure (Aftertouch) message on the specified channel.
      * This differs from the Channel Pressure in that it's per-note and not for the whole channel.
      * @param channel The MIDI channel to send the poly pressure on.
@@ -232,6 +267,8 @@ export class SpessaSynthProcessor {
         this.controllerChange = c.controllerChange.bind(c);
         this.noteOn = c.noteOn.bind(c);
         this.noteOff = c.noteOff.bind(c);
+        this.auditionOn = c.auditionOn.bind(c);
+        this.auditionOff = c.auditionOff.bind(c);
         this.polyPressure = c.polyPressure.bind(c);
         this.channelPressure = c.channelPressure.bind(c);
         this.pitchWheel = c.pitchWheel.bind(c);

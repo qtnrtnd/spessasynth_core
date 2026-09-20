@@ -4,6 +4,7 @@ import { controllerChange } from "./controller_change";
 import { dataEntry } from "./data_entry";
 import { noteOn } from "./note_on";
 import { noteOff } from "./note_off";
+import { auditionOff, auditionOn } from "./audition";
 import { programChange } from "./program_change";
 import {
     CONTROLLER_TABLE_SIZE,
@@ -144,6 +145,17 @@ export class MIDIChannel {
      * @internal
      */
     public readonly noteOff = noteOff.bind(this);
+    /**
+     * Starts a note the caller can release on its own terms, by the ID it names
+     * here — an editor auditioning a note it is drawing over a running sequence.
+     * @internal
+     */
+    public readonly auditionOn = auditionOn.bind(this);
+    /**
+     * Releases the voices of one auditioned note, and only those.
+     * @internal
+     */
+    public readonly auditionOff = auditionOff.bind(this);
     /**
      * Changes the program (preset) of the channel.
      * @param programNumber The program number (0-127) to change to.
