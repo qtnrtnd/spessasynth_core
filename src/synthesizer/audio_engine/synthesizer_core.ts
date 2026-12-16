@@ -599,6 +599,10 @@ export class SynthesizerCore {
             this.midiChannels.length
         );
         this.midiChannels.push(channel);
+        // A channel added after start-up must start where a system reset leaves the
+        // first sixteen: its controllers otherwise stay at 0, main volume and
+        // expression included, and its voices play at a gain of nothing.
+        channel.reset(false);
         if (sendEvent) {
             this.callEvent("channelAdded", undefined);
             channel.setDrums(true);
